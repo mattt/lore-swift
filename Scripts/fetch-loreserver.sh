@@ -10,11 +10,11 @@
 
 set -euo pipefail
 
-readonly LORE_VERSION="0.14.0"
+readonly LORE_VERSION="0.15.0"
 readonly RELEASE_URL="https://github.com/EpicGames/lore/releases/download/v${LORE_VERSION}"
 
 readonly SERVER_ASSET="loreserver-v${LORE_VERSION}-aarch64-apple-darwin.tar.gz"
-readonly SERVER_SHA256="38192a71c9341b4d2ab5891713d2b96e59a07b3a02be70ec918e6032b3bb97f6"
+readonly SERVER_SHA256="5a4c6f2949a321ca1a9b88dcfa717b8dceba5d7939ee654f052dbb3c4f161b10"
 
 for argument in "$@"; do
     case "$argument" in
