@@ -14,8 +14,8 @@ let package = Package(
         .binaryTarget(
             name: "liblore",
             url:
-                "https://github.com/mattt/lore-swift/releases/download/liblore-0.14.0/liblore.xcframework.zip",
-            checksum: "2c677d9f68eb9d423afb3f967976b8a84d86ebf5ea1f0b3f22f3a006e83a2e9a"
+                "https://github.com/mattt/lore-swift/releases/download/liblore-0.16.0/liblore.xcframework.zip",
+            checksum: "205b6587a785902b450af232feebf09dc81e550e43517fe28c8a356d173b2c62"
         ),
         .target(
             name: "CLore",

@@ -7,7 +7,7 @@ import Testing
 
 @Suite struct LibraryTests {
     @Test func versionStartsWithInterfaceVersion() {
-        #expect(Library.interfaceVersion == "0.14.0")
+        #expect(Library.interfaceVersion == "0.16.0")
         #expect(Library.version.hasPrefix(Library.interfaceVersion + "+"))
     }
 
