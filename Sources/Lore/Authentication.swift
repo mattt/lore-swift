@@ -443,8 +443,7 @@ extension Repository {
     /// it revokes the refresh token at the service
     /// if the service supports revocation.
     ///
-    /// Lore 0.14.0 keeps a connection to a server open
-    /// for five minutes after its last use and reuses it,
+    /// Lore 0.16.0 reuses an open connection to a server,
     /// so some requests can still succeed after you log out,
     /// such as a push with no revisions to send.
     ///
