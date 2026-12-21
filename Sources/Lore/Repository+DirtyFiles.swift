@@ -50,10 +50,9 @@ extension Repository {
     /// the move stays marked after the commit,
     /// and a commit with nothing else staged
     /// throws ``LoreError/Code/nothingStaged``.
-    /// Lore 0.14.0 doesn't stage the move
-    /// when you ``stage(_:scanning:)`` `destination`,
-    /// so to commit a move,
-    /// call ``stageMove(from:to:)`` instead of this method.
+    /// To commit the move,
+    /// ``stage(_:scanning:)`` `destination`,
+    /// or call ``stageMove(from:to:)`` instead of this method.
     ///
     /// - Parameters:
     ///   - source: The path that the file moved from,
