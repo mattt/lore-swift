@@ -433,7 +433,10 @@ extension Repository {
     /// - Returns: The files that were reset.
     /// - Throws: ``LoreError`` if the library can't reset the files,
     ///   such as ``LoreError/Code/branchNotFound``
-    ///   for a branch that doesn't exist or for the current branch.
+    ///   for a branch that doesn't exist,
+    ///   or ``LoreError/Code/invalidArguments``
+    ///   for a branch that the current branch doesn't descend from,
+    ///   such as the current branch itself.
     @discardableResult
     public func reset(
         _ paths: [String],

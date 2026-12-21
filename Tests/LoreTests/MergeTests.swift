@@ -456,12 +456,15 @@ let conflictMarkers = "<<<<<<< ours\nmain\n||||||| original\nbase\n=======\nfeat
             #expect(repository.exists("untracked.txt") == !deletingUntrackedFiles)
         }
 
-        for branch in ["child", "missing"] {
-            let error = await #expect(throws: LoreError.self) {
-                try await repository.reset(["a.txt"], toLastMergeFrom: branch)
-            }
-            #expect(error?.code == .branchNotFound)
+        // The current branch isn't a branch that it descends from.
+        let current = await #expect(throws: LoreError.self) {
+            try await repository.reset(["a.txt"], toLastMergeFrom: "child")
         }
+        #expect(current?.code == .invalidArguments)
+        let missing = await #expect(throws: LoreError.self) {
+            try await repository.reset(["a.txt"], toLastMergeFrom: "missing")
+        }
+        #expect(missing?.code == .branchNotFound)
     }
 
     @Test func mergeIntoNeedsAServer() async throws {
