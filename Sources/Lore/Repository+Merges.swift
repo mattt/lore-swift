@@ -270,6 +270,11 @@ extension Repository {
     /// and you resolve its conflicts
     /// with ``resolveConflicts(in:keeping:)``,
     /// where ``MergeSide/theirs`` is the reverted version of a file.
+    /// A resolve reads the reverted revision
+    /// from the `reverted-from` metadata value of the next commit,
+    /// so after ``clearRevisionMetadata()``,
+    /// the library can't resolve the revert
+    /// and reports that with ``LoreError/Code/internal``.
     ///
     /// - Parameters:
     ///   - revision: The revision to revert.

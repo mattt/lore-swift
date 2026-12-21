@@ -308,18 +308,13 @@ import Testing
         #expect(nothing?.code == .nothingStaged)
         #expect(try await unscannedFiles(repository)["c.txt"]?.action == .move)
 
-        // Staging the destination should stage the move for the next commit.
-        // Move and copy support isn't complete in Lore 0.14.0:
-        // the stage stages nothing, so the commit throws `nothingStaged`.
-        // Lore skips its own `test_commit_staged_move` for the same reason.
+        // Staging the destination stages the move for the next commit.
         try await repository.stage(["c.txt"], scanning: false)
-        await withKnownIssue("Lore 0.14.0 doesn't stage a dirty move") {
-            let revision = try await repository.commit(message: "Move")
-            #expect(
-                try await repository.changes(from: "main@1", to: .id(revision.id))
-                    == [FileChange(path: "c.txt", previousPath: "b.txt", action: .move, kind: .file)]
-            )
-        }
+        let revision = try await repository.commit(message: "Move")
+        #expect(
+            try await repository.changes(from: "main@1", to: .id(revision.id))
+                == [FileChange(path: "c.txt", previousPath: "b.txt", action: .move, kind: .file)]
+        )
 
         let error = await #expect(throws: LoreError.self) {
             try await repository.markMoved(from: "missing.txt", to: "d.txt")

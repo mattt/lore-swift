@@ -18,13 +18,27 @@ import Testing
         #expect(main.latestRevision == revision.id)
         #expect(main.creator == "test@example.com")
 
+        // Creating a branch makes it the current branch.
         #expect(try await repository.createBranch(named: "feature") == revision.id)
+        #expect(try await repository.status().branch == "feature")
+        #expect(try await repository.switchBranch(to: "main") == revision.id)
         #expect(try await repository.switchBranch(to: "feature") == revision.id)
 
         let branches = try await repository.branches()
         #expect(Set(branches.map(\.name)) == ["main", "feature"])
         #expect(branches.first(where: \.isCurrent)?.name == "feature")
         #expect(try await repository.status().branch == "feature")
+    }
+
+    @Test func remoteBranchesNeedAServer() async throws {
+        let repository = try await makeOfflineRepository()
+        try repository.write("hello\n", to: "a.txt")
+        try await repository.stage(["a.txt"])
+        try await repository.commit(message: "First")
+        let error = await #expect(throws: LoreError.self) {
+            try await repository.remoteBranches()
+        }
+        #expect(error?.code == .noRemote)
     }
 
     @Test func createBranchTwiceThrows() async throws {
@@ -106,7 +120,11 @@ import Testing
         let current = await #expect(throws: LoreError.self) {
             try await repository.archiveBranch(named: "feature")
         }
-        #expect(current?.code == .branchNotFound)
+        #expect(current?.code == .deleteCurrent)
+        let defaultBranch = await #expect(throws: LoreError.self) {
+            try await repository.archiveBranch(named: "main")
+        }
+        #expect(defaultBranch?.code == .deleteDefault)
 
         try await repository.switchBranch(to: "main")
         try await repository.archiveBranch(named: "feature")
@@ -115,18 +133,20 @@ import Testing
         #expect(archived.map(\.name) == ["feature"])
     }
 
-    @Test func protectAndUnprotectBranch() async throws {
+    @Test func protectAndUnprotectBranchNeedAServer() async throws {
         let (repository, _, _) = try await repositoryWithFeatureBranch()
         #expect(try await repository.branchMetadata(forKey: "protect", of: "main") == .boolean(false))
-        try await repository.protectBranch(named: "main")
-        #expect(try await repository.branchMetadata(forKey: "protect", of: "main") == .boolean(true))
-        try await repository.unprotectBranch(named: "main")
-        #expect(try await repository.branchMetadata(forKey: "protect", of: "main") == .boolean(false))
-
-        let error = await #expect(throws: LoreError.self) {
-            try await repository.protectBranch(named: "missing")
+        for name in ["main", "missing"] {
+            let protect = await #expect(throws: LoreError.self) {
+                try await repository.protectBranch(named: name)
+            }
+            #expect(protect?.code == .noRemote)
+            let unprotect = await #expect(throws: LoreError.self) {
+                try await repository.unprotectBranch(named: name)
+            }
+            #expect(unprotect?.code == .noRemote)
         }
-        #expect(error?.code == .branchNotFound)
+        #expect(try await repository.branchMetadata(forKey: "protect", of: "main") == .boolean(false))
     }
 
     @Test func resetBranchMovesItsLatestRevision() async throws {
