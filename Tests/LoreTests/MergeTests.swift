@@ -583,9 +583,6 @@ let conflictMarkers = "<<<<<<< ours\nmain\n||||||| original\nbase\n=======\nfeat
 
         let result = try await repository.revert(.id(merge.id))
         #expect(result.conflicts == ["a.txt"])
-        // Clearing the metadata of the next commit removes `reverted-from`,
-        // which doesn't stop the revert's conflicts from being resolved.
-        try await repository.clearRevisionMetadata()
         #expect(try await repository.resolveConflicts(in: ["a.txt"], keeping: .mine) == ["a.txt"])
         let revert = try await repository.commit(message: "Revert the merge")
         #expect(revert.parents == [later.id])
@@ -613,6 +610,22 @@ let conflictMarkers = "<<<<<<< ours\nmain\n||||||| original\nbase\n=======\nfeat
         let revert = try await repository.commit(message: "Revert main")
         #expect(revert.parents == [merge.id])
         #expect(try repository.read("a.txt") == "feature\n")
+    }
+
+    @Test func clearingMetadataStopsTheResolveOfARevert() async throws {
+        let (repository, merge) = try await revertAfterAMerge()
+        // A resolve of either side reads the reverted revision
+        // from the `reverted-from` metadata of the next commit,
+        // so the library can't resolve the revert after the metadata is cleared.
+        try await repository.clearRevisionMetadata()
+        for side in [MergeSide.mine, .theirs] {
+            let error = await #expect(throws: LoreError.self) {
+                try await repository.resolveConflicts(in: ["a.txt"], keeping: side)
+            }
+            #expect(error?.code == .internal)
+        }
+        try await repository.abortMerge()
+        #expect(try await repository.status().revision == merge.id)
     }
 
     @Test func abortARevertRightAfterAMerge() async throws {
