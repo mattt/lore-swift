@@ -115,8 +115,10 @@ import Testing
             to: temporaryRepositoryPath("clone"),
             options: Repository.Options(identity: "bob@example.com")
         )
-        let remote = try await clone.branches().filter { $0.location == .remote }
+        let remote = try await clone.remoteBranches()
         #expect(Set(remote.map(\.name)) == ["main", "feature"])
+        #expect(remote.allSatisfy { $0.location == .remote })
+        #expect(try await clone.branches().map(\.name) == ["main"])
 
         try await clone.switchBranch(to: "feature")
         #expect(try clone.read("a.txt") == "feature\n")
@@ -253,7 +255,8 @@ import Testing
             to: temporaryRepositoryPath("clone"),
             options: Repository.Options(identity: "bob@example.com")
         )
-        #expect(try await clone.branches().map(\.name) == ["main", "main"])
+        #expect(try await clone.branches().map(\.name) == ["main"])
+        #expect(try await clone.remoteBranches().map(\.name) == ["main"])
     }
 
     @Test func findRevisionSearchesFromTheLatestRevisionOnTheServer() async throws {

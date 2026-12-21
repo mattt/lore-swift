@@ -86,12 +86,14 @@ extension Repository {
     /// so the library resolves relative paths against it.
     /// Set `force` for an operation that refuses to discard local changes
     /// unless the library's global `force` flag is set,
-    /// and `offline` for an operation that reads only local state
-    /// in a repository that isn't offline.
+    /// `offline` for an operation that reads only local state
+    /// in a repository that isn't offline,
+    /// and `remote` for an operation that reads only the server's state.
     func globals(
         in arena: Arena,
         force: Bool = false,
-        offline: Bool = false
+        offline: Bool = false,
+        remote: Bool = false
     ) -> UnsafeMutablePointer<lore_global_args_t> {
         let globals = arena.allocate(lore_global_args_t.self)
         globals.pointee.force = UInt8(force)
@@ -103,6 +105,7 @@ extension Repository {
         globals.pointee.working_directory = arena.string(directory)
         globals.pointee.identity = arena.string(options.identity)
         globals.pointee.offline = UInt8(options.isOffline || offline)
+        globals.pointee.remote = UInt8(remote)
         if let maximumConnections = options.maximumConnections {
             globals.pointee.max_connections = UInt32(clamping: maximumConnections)
         }
@@ -139,11 +142,12 @@ extension Repository {
         ) -> Void,
         force: Bool = false,
         offline: Bool = false,
+        remote: Bool = false,
         configure: (UnsafeMutablePointer<Arguments>, Arena) -> Void = { _, _ in },
         transform: @escaping EventTransform<Event>
     ) async throws -> [Event] {
         let arena = Arena()
-        let globals = globals(in: arena, force: force, offline: offline)
+        let globals = globals(in: arena, force: force, offline: offline, remote: remote)
         let arguments = arena.allocate(Arguments.self)
         configure(arguments, arena)
         return try await Lore.perform(transform) { callback in

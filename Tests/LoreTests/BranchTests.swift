@@ -27,6 +27,17 @@ import Testing
         #expect(try await repository.status().branch == "feature")
     }
 
+    @Test func remoteBranchesNeedAServer() async throws {
+        let repository = try await makeOfflineRepository()
+        try repository.write("hello\n", to: "a.txt")
+        try await repository.stage(["a.txt"])
+        try await repository.commit(message: "First")
+        let error = await #expect(throws: LoreError.self) {
+            try await repository.remoteBranches()
+        }
+        #expect(error?.code == .noRemote)
+    }
+
     @Test func createBranchTwiceThrows() async throws {
         let repository = try await makeOfflineRepository()
         try repository.write("hello\n", to: "a.txt")

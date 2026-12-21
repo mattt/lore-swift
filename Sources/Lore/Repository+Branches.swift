@@ -79,12 +79,11 @@ public struct BranchInfo: Sendable, Hashable, Identifiable {
 }
 
 extension Repository {
-    /// Lists the branches of the repository.
+    /// Lists the local branches of the repository.
     ///
-    /// Unless the repository is offline,
-    /// the list includes the branches on the server,
-    /// so a branch can appear twice:
-    /// once with each ``Branch/Location``.
+    /// Every branch in the list has the ``Branch/Location/local`` location.
+    /// To list the branches on the server,
+    /// call ``remoteBranches()``.
     ///
     /// - Parameter includingArchived: Whether to include archived local branches.
     /// - Returns: The branches, in the order that the library reports them.
@@ -95,26 +94,47 @@ extension Repository {
             configure: { (arguments: UnsafeMutablePointer<lore_branch_list_args_t>, _) in
                 arguments.pointee.archived = UInt8(includingArchived)
             },
-            transform: { event -> Branch? in
-                guard event.pointee.tag == LORE_EVENT_BRANCH_LIST_ENTRY.rawValue else {
-                    return nil
-                }
-                let data = event.pointee.branch_list_entry
-                guard let id = BranchID(data.id) else {
-                    return nil
-                }
-                return Branch(
-                    id: id,
-                    name: String(data.name),
-                    category: String(data.category),
-                    latestRevision: RevisionID(data.latest),
-                    location: Branch.Location(rawValue: data.location.rawValue) ?? .local,
-                    creator: String(data.creator),
-                    creationDate: Date(millisecondsSince1970: data.created),
-                    isCurrent: Bool(data.is_current),
-                    isArchived: Bool(data.archived)
-                )
-            }
+            transform: Self.branch(from:)
+        )
+    }
+
+    /// Lists the branches of the repository on the server.
+    ///
+    /// Every branch in the list has the ``Branch/Location/remote`` location,
+    /// and the list leaves out archived branches.
+    ///
+    /// - Returns: The branches, in the order that the library reports them.
+    /// - Throws: ``LoreError`` if the library can't list the branches,
+    ///   such as ``LoreError/Code/noRemote`` for an offline repository,
+    ///   or if the server can't be reached.
+    public func remoteBranches() async throws -> [Branch] {
+        try await perform(
+            lore_branch_list_async,
+            remote: true,
+            configure: { (_: UnsafeMutablePointer<lore_branch_list_args_t>, _) in },
+            transform: Self.branch(from:)
+        )
+    }
+
+    /// Reads a branch from a branch list entry event.
+    private static func branch(from event: UnsafePointer<lore_event_t>) -> Branch? {
+        guard event.pointee.tag == LORE_EVENT_BRANCH_LIST_ENTRY.rawValue else {
+            return nil
+        }
+        let data = event.pointee.branch_list_entry
+        guard let id = BranchID(data.id) else {
+            return nil
+        }
+        return Branch(
+            id: id,
+            name: String(data.name),
+            category: String(data.category),
+            latestRevision: RevisionID(data.latest),
+            location: Branch.Location(rawValue: data.location.rawValue) ?? .local,
+            creator: String(data.creator),
+            creationDate: Date(millisecondsSince1970: data.created),
+            isCurrent: Bool(data.is_current),
+            isArchived: Bool(data.archived)
         )
     }
 
@@ -250,6 +270,13 @@ extension Repository {
     ///     unless the call asks it to.
     ///   - includingLayers: Whether to also archive the branch
     ///     in the repository of every layer.
+    ///
+    ///   The library logs a failure to archive the branch
+    ///   in a linked repository or a layer's repository as a warning,
+    ///   and the call doesn't fail for it.
+    ///   In Lore 0.16.0,
+    ///   the branch can stay on the server of a linked repository,
+    ///   and stays on the server of a layer's repository.
     /// - Throws: ``LoreError`` if the library can't archive the branch,
     ///   such as ``LoreError/Code/branchNotFound``.
     ///   The library refuses to archive the current branch
