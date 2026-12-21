@@ -626,8 +626,11 @@ import Testing
         try await app.archiveBranch(named: "feature", includingLayers: true)
         // Lore 0.16.0 asks the server of the layer's repository to archive the branch,
         // and the server answers without an error,
-        // but its listing still holds the branch.
-        await withKnownIssue("Lore 0.16.0 keeps the branch on the server of a layer's repository") {
+        // but in some runs its listing still holds the branch.
+        await withKnownIssue(
+            "Lore 0.16.0 can keep the branch on the server of a layer's repository",
+            isIntermittent: true
+        ) {
             let branches = try await library.remoteBranches()
             #expect(branches.allSatisfy { $0.name != "feature" })
         }

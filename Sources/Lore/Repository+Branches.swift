@@ -276,8 +276,8 @@ extension Repository {
     ///   in a linked repository or a layer's repository as a warning,
     ///   and the call doesn't fail for it.
     ///   In Lore 0.16.0,
-    ///   the branch can stay on the server of a linked repository,
-    ///   and stays on the server of a layer's repository.
+    ///   the branch can stay on the server
+    ///   of a linked repository or a layer's repository.
     /// - Throws: ``LoreError`` if the library can't archive the branch,
     ///   such as ``LoreError/Code/branchNotFound``.
     ///   The library refuses to archive the current branch
