@@ -224,7 +224,9 @@ import Testing
 
     @Test func protectedBranchRefusesPushes() async throws {
         let (repository, _) = try await makePublishedRepository()
+        #expect(try await repository.branchMetadata(forKey: "protect", of: "main") == .boolean(false))
         try await repository.protectBranch(named: "main")
+        #expect(try await repository.branchMetadata(forKey: "protect", of: "main") == .boolean(true))
         try repository.write("hello again\n", to: "a.txt")
         try await repository.stage(["a.txt"])
         try await repository.commit(message: "Second")
@@ -234,9 +236,15 @@ import Testing
         #expect(error?.code == .notAuthorized)
 
         try await repository.unprotectBranch(named: "main")
+        #expect(try await repository.branchMetadata(forKey: "protect", of: "main") == .boolean(false))
         #expect(try await repository.push().revisionNumber == 2)
         let info = try await repository.branchInfo()
         #expect(info.remoteRevision == info.latestRevision)
+
+        let missing = await #expect(throws: LoreError.self) {
+            try await repository.protectBranch(named: "missing")
+        }
+        #expect(missing?.code == .branchNotFound)
     }
 
     @Test func archivedBranchesLeaveTheServerListing() async throws {

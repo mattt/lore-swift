@@ -307,9 +307,14 @@ extension Repository {
     /// The protection is recorded as the `protect` value
     /// of ``branchMetadata(of:)``.
     ///
+    /// The library protects the branch on the server,
+    /// so an offline repository can't protect a branch.
+    ///
     /// - Parameter name: The name of the branch.
     /// - Throws: ``LoreError`` if the library can't protect the branch,
-    ///   such as ``LoreError/Code/branchNotFound``.
+    ///   such as ``LoreError/Code/branchNotFound``,
+    ///   ``LoreError/Code/noRemote`` for an offline repository,
+    ///   or the connection error if the server can't be reached.
     public func protectBranch(named name: String) async throws {
         _ = try await perform(
             lore_branch_protect_async,
@@ -322,9 +327,14 @@ extension Repository {
 
     /// Removes the protection from a branch.
     ///
+    /// Like ``protectBranch(named:)``,
+    /// this method changes the branch on the server.
+    ///
     /// - Parameter name: The name of the branch.
     /// - Throws: ``LoreError`` if the library can't unprotect the branch,
-    ///   such as ``LoreError/Code/branchNotFound``.
+    ///   such as ``LoreError/Code/branchNotFound``,
+    ///   ``LoreError/Code/noRemote`` for an offline repository,
+    ///   or the connection error if the server can't be reached.
     public func unprotectBranch(named name: String) async throws {
         _ = try await perform(
             lore_branch_unprotect_async,
