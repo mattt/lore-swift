@@ -138,10 +138,11 @@ extension Repository {
         )
     }
 
-    /// Creates a branch from the current revision.
+    /// Creates a branch from the current revision
+    /// and makes it the current branch.
     ///
-    /// Creating a branch doesn't switch to it;
-    /// call ``switchBranch(to:revision:discardingLocalChanges:)`` to do that.
+    /// The working directory keeps its files,
+    /// because the new branch starts at the current revision.
     ///
     /// - Parameters:
     ///   - name: The name of the new branch.
@@ -280,11 +281,8 @@ extension Repository {
     /// - Throws: ``LoreError`` if the library can't archive the branch,
     ///   such as ``LoreError/Code/branchNotFound``.
     ///   The library refuses to archive the current branch
-    ///   and reports that with ``LoreError/Code/branchNotFound``.
-    ///   Unless the repository is offline,
-    ///   Lore 0.12.0 also reports ``LoreError/Code/branchNotFound``
-    ///   for a branch that you never switched to,
-    ///   with or without `includingLinks`.
+    ///   and reports that with ``LoreError/Code/deleteCurrent``,
+    ///   and refuses the default branch with ``LoreError/Code/deleteDefault``.
     public func archiveBranch(
         named name: String,
         includingLinks: Bool = false,

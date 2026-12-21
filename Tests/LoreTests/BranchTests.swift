@@ -18,7 +18,10 @@ import Testing
         #expect(main.latestRevision == revision.id)
         #expect(main.creator == "test@example.com")
 
+        // Creating a branch makes it the current branch.
         #expect(try await repository.createBranch(named: "feature") == revision.id)
+        #expect(try await repository.status().branch == "feature")
+        #expect(try await repository.switchBranch(to: "main") == revision.id)
         #expect(try await repository.switchBranch(to: "feature") == revision.id)
 
         let branches = try await repository.branches()
@@ -117,7 +120,11 @@ import Testing
         let current = await #expect(throws: LoreError.self) {
             try await repository.archiveBranch(named: "feature")
         }
-        #expect(current?.code == .branchNotFound)
+        #expect(current?.code == .deleteCurrent)
+        let defaultBranch = await #expect(throws: LoreError.self) {
+            try await repository.archiveBranch(named: "main")
+        }
+        #expect(defaultBranch?.code == .deleteDefault)
 
         try await repository.switchBranch(to: "main")
         try await repository.archiveBranch(named: "feature")

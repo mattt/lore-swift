@@ -318,18 +318,22 @@ import Testing
         #expect(try app.read("vendor/library/x.txt") == "x1\n")
         #expect(try await app.links().first?.revision == pin)
 
-        // Online, Lore 0.12.0 can't archive a branch that you never switched to,
+        // Creating a branch makes it current,
+        // and the library refuses to archive the current branch,
         // with or without links.
         try await app.createBranch(named: "unused")
         try await app.push(branch: "unused")
         let alone = await #expect(throws: LoreError.self) {
             try await app.archiveBranch(named: "unused")
         }
-        #expect(alone?.code == .branchNotFound)
+        #expect(alone?.code == .deleteCurrent)
         let inLinks = await #expect(throws: LoreError.self) {
             try await app.archiveBranch(named: "unused", includingLinks: true)
         }
-        #expect(inLinks?.code == .branchNotFound)
+        #expect(inLinks?.code == .deleteCurrent)
+        try await app.switchBranch(to: "main")
+        try await app.archiveBranch(named: "unused", includingLinks: true)
+        #expect(try await app.remoteBranches().allSatisfy { $0.name != "unused" })
     }
 
     @Test func aMergeWithAConflictInThisRepositoryAndNotInALink() async throws {

@@ -45,9 +45,11 @@ extension LoreError {
     /// The library groups codes into ranges by kind of failure,
     /// such as 3–15 for invalid input and 79–99 for missing resources;
     /// ``category`` reports the range of a code.
-    /// The named codes come from `lore-base/src/error.rs`
-    /// in Lore 0.12.0;
-    /// the C header names only a few of them.
+    /// The named codes match the `lore_error_code_t` enumeration
+    /// in the C header of Lore 0.16.0,
+    /// which names every code that the library reports.
+    /// The binding names only some of them;
+    /// create a code from its raw value to match another one.
     public struct Code: RawRepresentable, Sendable, Hashable {
         /// The raw value of the code.
         public var rawValue: Int32
@@ -139,6 +141,12 @@ extension LoreError.Code {
     public static let lockNotOwned = Self(rawValue: 45)
     /// The new metadata is identical to the original.
     public static let identicalMetadata = Self(rawValue: 46)
+    /// The branch is protected, so it can't be archived.
+    public static let deleteProtected = Self(rawValue: 47)
+    /// The branch is the current branch, so it can't be archived.
+    public static let deleteCurrent = Self(rawValue: 48)
+    /// The branch is the default branch, so it can't be archived.
+    public static let deleteDefault = Self(rawValue: 49)
     /// Something still uses a virtual file system mount.
     public static let mountsBusy = Self(rawValue: 51)
     /// The repository is already a layer at the path.
